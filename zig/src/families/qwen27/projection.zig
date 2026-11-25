@@ -1,6 +1,7 @@
 //! Shared contract in `core.dflash_projection`; this shim keeps the family-local import path stable.
 const shared = @import("core").dflash_projection;
 pub const Ref = shared.Ref;
+pub const Tfq3 = shared.Tfq3;
 pub const Linear = shared.Linear;
 pub const Run = shared.Run;
 pub const Triple = shared.Triple;
