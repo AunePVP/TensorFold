@@ -107,6 +107,7 @@ pub const arena = @import("arena.zig");
 pub const pack = @import("pack.zig");
 pub const graph_cache = @import("graph_cache.zig");
 pub const keyed_graph = @import("keyed_graph.zig");
+pub const round_attribution = @import("round_attribution.zig");
 
 test {
     _ = priority_copies;
