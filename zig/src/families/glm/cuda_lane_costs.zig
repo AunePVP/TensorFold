@@ -177,7 +177,7 @@ fn keyShape(e: *const engine.Engine, sm: usize, driver: c_int, shape: []u8, pin:
         @intFromBool(set.tiled),                            set.dense_bits,               set.head_bits,                          @intFromBool(set.kv8),                      @intFromBool(set.pages),
         set.kv_host,                                        @intFromBool(set.roce_multi), sys.getenv("NCCL_P2P_LEVEL") orelse "", sys.getenv("NCCL_MIN_NCHANNELS") orelse "", sys.getenv("NCCL_MAX_NCHANNELS") orelse "",
         @intFromBool(set.kda_pad),                          @intFromBool(e.m.mm.pdl),     @intFromBool(e.m.dsel),                 @intFromBool(set.roce_wide),                @as(u8, @intFromBool(set.gather_post)) | (@as(u8, @intFromBool(set.shared_expert)) << 1),
-        if (e.m.experts.wide_tile) " expertTile64" else "", if (set.mtp_chain) " mtpChain" else "",      tail,
+        if (e.m.experts.wide_tile) " expertTile64" else "", if (set.mtp_chain) " mtpChainChecked" else "", tail,
     });
 }
 
@@ -298,7 +298,9 @@ test "GLM cost identity: the consumed key includes drafter precision and all tim
             else => unreachable,
         }
         var changed: [512]u8 = undefined;
-        try std.testing.expect(!std.mem.eql(u8, before, try keyShape(&e, 121, 13000, &changed, null)));
+        const after = try keyShape(&e, 121, 13000, &changed, null);
+        try std.testing.expect(!std.mem.eql(u8, before, after));
+        if (which == 16) try std.testing.expect(std.mem.indexOf(u8, after, " mtpChainChecked") != null);
         e.settings = original;
         e.drafter = &dr;
         dr.bits = 4;
