@@ -206,6 +206,7 @@ pub const Engine = struct {
     fn familyRound(e: *Engine, s: *Stream, copied: ?win.Copy) !Result {
         if (comptime @import("profile").round_attribution.enabled) if (e.backend.round_observer) |o| if (o.begin) |begin| begin(o.ptr, &.{s});
         errdefer if (comptime @import("profile").round_attribution.enabled) if (e.backend.round_observer) |o| if (o.abort) |abort| abort(o.ptr);
+        if (comptime @import("profile").round_attribution.enabled) if (e.clock.vtable.policy != null) e.clock.policy(.round, @import("policy_clock.zig").roundKey(&.{s}));
         e.clock.start();
         try e.late.flush(e, Engine.askDrafts);
         const priced = s.priced;
@@ -261,6 +262,10 @@ pub const Engine = struct {
             try e.rule.observeOverhead(1, rows, ms, s.sampling != null, 0.0);
         }
         if (e.backend.round_observer != null) e.backend.observed(&.{o.path});
+        if (comptime @import("profile").round_attribution.enabled) if (e.clock.vtable.policy != null) {
+            e.clock.policy(.commit, @import("policy_clock.zig").roundKey(&.{s}));
+            e.clock.policy(.done, 0);
+        };
         return .{ .rows = @intCast(rows), .keep = @intCast(o.path.len), .got = o.got };
     }
 
