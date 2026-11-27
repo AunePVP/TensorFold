@@ -28,6 +28,7 @@ pub fn steps(b: *std.Build, cuda: *std.Build.Module, glm: *std.Build.Module, mod
     b.step("test-page-disk-host", "Paged disk eviction/restore, identity isolation, corruption and multi-turn exact replay without GPU").dependOn(&page_disk_run.step);
     step.dependOn(&page_disk_run.step);
 
+    @import("glm_dense_lean_host.zig").steps(b, cuda, glm, mods.core, step);
     @import("glm_wide_expert_host.zig").steps(b, cuda, glm, mods.core, step);
     const pdl = b.addRunArtifact(b.addTest(.{ .root_module = glm, .filters = &.{"GLM PDL policy:"} }));
     b.step("test-glm-pdl-policy-host", "GLM PDL environment and compute-capability launch policy without a GPU").dependOn(&pdl.step);
