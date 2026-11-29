@@ -409,6 +409,7 @@ test {
     _ = @import("http_body_oom_test.zig");
     _ = @import("penalty_request_test.zig");
     _ = @import("choices_test.zig");
+    _ = @import("logit_bias_request_test.zig");
     _ = @import("cors_test.zig");
     _ = @import("deepseek_fixture_test.zig");
     _ = @import("uocr_chat_test.zig");
