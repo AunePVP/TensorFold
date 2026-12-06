@@ -118,6 +118,7 @@ pub const all_metal = @import("exlr8_records.zig").metal ++ @import("penalties_r
     @import("qwen4_records.zig").metal ++
     @import("tree_round_metal_records.zig").records ++
     @import("q27_stack_records.zig").records ++
+    @import("q27_tfq3.zig").records ++
     @import("lfm2_records.zig").records ++
     @import("nemotron_experts_records.zig").records ++
     @import("nemotron_pages_records.zig").records ++
