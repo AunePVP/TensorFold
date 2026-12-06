@@ -531,6 +531,8 @@ pub fn main(init: std.process.Init) !u8 {
     defer idol_birefnet.destroy();
     const exlr8_v4 = try @import("metal_exlr8_v4.zig").Suite.create(a, device, queue, &kernels, o.only);
     defer exlr8_v4.destroy();
+    const ink2_exlr8 = try @import("inkling2_exlr8_contract").Metal.Suite.create(a, .{ .device = device, .queue = queue }, &kernels, o.only);
+    defer ink2_exlr8.destroy();
     try @import("metal_selection.zig").validate(o.only, kernels.items);
     var t: g.Tally = .{};
     const t0 = std.Io.Clock.awake.now(init.io);

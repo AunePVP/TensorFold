@@ -45,6 +45,7 @@ pub const explain = @import("core/explain.zig");
 pub const pipeline_registry = @import("core/pipeline_registry.zig");
 pub const inkling2_native = @import("inkling2_native.zig");
 pub const inkling2_small_native = @import("inkling2_small_native.zig");
+pub const exlr8_contract = @import("families/inkling2/exlr8_contract_exports.zig");
 pub const inkling2_metal_host = @import("families/inkling2/metal/metal.zig");
 pub const inkling2_draft_head_q4 = @import("families/inkling2/metal/draft_head_q4.zig");
 pub const inkling2_dspark_host = @import("families/inkling2/metal/dspark_kernels.zig");
