@@ -464,8 +464,9 @@ pub fn choose(s: *pc.Store, prompt: []const u32, starts: []const u32, spans: []c
 /// Every file of `rd`, checked as a synchronous read checks it, its payload into the buffer (the I/O thread).
 pub fn readFiles(f: *Prefetch, rd: *Read) anyerror!void {
     if (f.header) |h| {
-        if (rd.plan.pieces.len == 0) return error.RowsRead;
-        const own = rd.plan.pieces[rd.plan.pieces.len - 1];
+        const own = for (rd.plan.pieces) |p| {
+            if (p.kind == .state) break p;
+        } else return error.RowsRead;
         try @import("rows_header.zig").check(f.dir, own.name, own.at, h);
     }
     for (rd.plan.pieces) |p| {
