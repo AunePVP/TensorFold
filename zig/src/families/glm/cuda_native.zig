@@ -147,10 +147,7 @@ const place_mod = @import("cuda_native_place.zig");
 pub const Place = place_mod.Place;
 pub const weightShare = place_mod.weightShare;
 
-/// Slots for `context` plus a verify window, a multiple of 64 so the sparse pool keeps the AOT set.
-pub fn capacity(context: usize) usize {
-    return std.mem.alignForward(usize, context + fw.window_rows, 64);
-}
+pub const capacity = @import("cuda_native_limits.zig").capacity;
 
 /// A request's last verify window: the plan's window holds that many rows past the context, as `capacity` does.
 pub const window_rows: u32 = fw.window_rows;
@@ -552,6 +549,7 @@ pub fn explain(_: ?*anyopaque, err: anyerror) ?[]const u8 {
 
 test {
     _ = place_mod;
+    _ = @import("cuda_native_limits.zig");
 }
 
 test "a checkpoint refused for its format, at the entry or by the loader, is explained" {
@@ -597,15 +595,4 @@ test "the plan's window, the context and a verify window, takes the pages of a s
     }
 }
 
-// Enough words for every offered frame pair and image, even with a small text context.
-pub fn linkCapacity(cap: usize, media: ?images_mod.Limits) !usize {
-    const lim = media orelse return cap;
-    const frames: usize = (@as(usize, lim.max_frames) + 1) / 2;
-    const pairs = std.math.mul(usize, frames, lim.max_videos) catch return error.TooManyImages;
-    const spans = std.math.add(usize, pairs, lim.max_images) catch return error.TooManyImages;
-    const words = std.math.mul(usize, spans, 3) catch return error.TooManyImages;
-    return @max(cap, words);
-}
-test "a small text context still sizes the link for every offered media span" {
-    try std.testing.expectEqual(@as(usize, 792), try linkCapacity(64, .{ .image_tokens = 2048, .max_images = 8, .video_tokens = 4096, .max_videos = 2, .max_frames = 256 }));
-}
+pub const linkCapacity = @import("cuda_native_limits.zig").linkCapacity;
