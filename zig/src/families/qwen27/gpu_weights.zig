@@ -587,29 +587,6 @@ pub fn ref(t: Tensor) Ref {
     return .{ .buffer = t.buffer, .offset = t.offset };
 }
 
-test "repacked names the modules the graph reads only through owned copies" {
-    try std.testing.expect(repacked("language_model.model.layers.3.mlp.gate_proj.weight", 2));
-    try std.testing.expect(repacked("model.layers.3.self_attn.o_proj.scales", 2));
-    try std.testing.expect(repacked("language_model.model.layers.0.linear_attn.out_proj.biases", 2));
-    try std.testing.expect(repacked("language_model.lm_head.weight", 2));
-    try std.testing.expect(repacked("lm_head.scales", 2));
-    try std.testing.expect(!repacked("language_model.model.embed_tokens.weight", 2));
-    try std.testing.expect(!repacked("language_model.model.layers.0.linear_attn.conv1d.weight", 2));
-    try std.testing.expect(!repacked("language_model.model.layers.3.self_attn.q_norm.weight", 2));
-    try std.testing.expect(!repacked("language_model.model.norm.weight", 2));
-    try std.testing.expect(!repacked("language_model.model.layers.0.linear_attn.A_log", 2));
-}
-
-test "A_log loads in bf16 or in f32, as mlx-vlm conversions store it, and refuses other dtypes and shapes" {
-    var t: Tensor = .{ .buffer = undefined, .offset = 0, .bytes = 32 * 4, .dtype = .f32, .rank = 1 };
-    t.shape[0] = 32;
-    try std.testing.expectEqual(cp.DType.f32, (try native.decayLog(t, &.{32})).dtype);
-    t.dtype = .bf16;
-    t.bytes = 32 * 2;
-    try std.testing.expectEqual(cp.DType.bf16, (try native.decayLog(t, &.{32})).dtype);
-    t.dtype = .f16;
-    try std.testing.expectError(error.BadNativeTensor, native.decayLog(t, &.{32}));
-    t.dtype = .f32;
-    t.bytes = 32 * 4;
-    try std.testing.expectError(error.BadNativeTensor, native.decayLog(t, &.{48}));
+test {
+    _ = @import("gpu_weights_test.zig");
 }
