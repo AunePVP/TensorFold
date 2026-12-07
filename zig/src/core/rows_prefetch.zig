@@ -486,7 +486,7 @@ pub fn readFiles(f: *Prefetch, rd: *Read) anyerror!void {
 test "prefetch: forgetting a borrowed block preserves its bytes and charge until the copy returns" {
     const t = std.testing;
     const piece: Piece = .{ .name = @splat(7), .kind = .block, .at = 0, .len = 1, .first = 0, .end = 0, .off = 0 };
-    var f: Prefetch = .{ .gpa = t.allocator, .io = t.io, .limits = .{}, .dir = undefined, .block = 512 };
+    var f: Prefetch = .{ .gpa = t.allocator, .io = t.io, .limits = .{}, .dir_fd = -1, .block = 512 };
     var transferred = false;
     const pieces = try t.allocator.dupe(Piece, &.{piece});
     errdefer if (!transferred) t.allocator.free(pieces);
