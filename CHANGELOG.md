@@ -4,6 +4,8 @@ Each release's page on GitHub has its notes and measurements. See [the 1.0.0 rel
 
 ## Unreleased
 
+- CUDA Qwen NVFP4: default-off `TF_QWEN_NVFP4_SK1=1` runs the 6144x5120 QMMF projection's two K-slice chains in one physical CTA with the same reduction order and rounding; default output is unchanged (#5247).
+
 - Qwen4 prompt cache: yield background warm prefill passes between 16-token chunks when foreground work arrives, keeping completed rows (#7054). Thanks to @Weschera.
 
 - TFQ5 on CUDA: add multi-row decode kernel (`tf_tfq5_decode_rows`, rates 3..10 and mixed) making the exact shape-only split the default with bit-equal output (#7029). Thanks to @jschmied.
