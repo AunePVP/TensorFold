@@ -79,6 +79,7 @@ Each release's page on GitHub has its notes and measurements. See [the 1.0.0 rel
 - DeepSeek-V4.1 on CUDA: combine the routed experts with the shared expert in one pass, preserving the FMA order and BF16 rounding while removing an intermediate FP32 buffer pass (#3827).
 
 - DeepSeek-V4.1 on CUDA: at TP>1, reply logprobs are normalized over the whole vocabulary head instead of one rank's share of it: scored requests keep the raw head columns before sampling or grammar masks, and rank 0 rebuilds the vocabulary order and normalizes in float64 (#2125, refs #1324).
+- Step-5 on Metal: `TF_STEP5_VERIFY_SHARED=1` verifies the drafted windows of several streams in one decode forward when they total at most 16 rows, with each stream's attention, indexer and residual run as its own segment against its own cache; larger totals keep the per-window forwards, and unset or `0` changes nothing. A malformed value is refused when the model loads. Device equality and timing are not yet run (#5437).
 
 - Inkling 2 Mini DSpark on Metal: the block attends on the M5 tensor units, so a hold stays near flat in context (10.55 to 5.63 ms at 128K) (#4660). Thanks to @sethforprivacy.
 
