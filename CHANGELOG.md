@@ -9,6 +9,7 @@ Each release's page on GitHub has its notes and measurements. See [the 1.0.0 rel
 - Flash Next: the model's shape is described in one place derived from the checkpoint config (today's shapes unchanged).
 
 - metal affine_mm: move TF_AM_EXACT_NONFINITE out of am_step's hot MMA loop into a cold epilogue helper, recovering ~2x M5 Ultra 4-bit g64 matmul throughput while keeping finite, overflow, Inf, and NaN outputs bit-exact (#6717).
+- Inkling 2 Mini on CUDA and Metal: Kindling AI's EXLR8 bit225 release now serves. Its routed experts bind through the EXLR8 core, which checks each unit's index record and xxhash64, and run the core's EXLR8 kernels in windows of 16 rows; the picks are summed in ascending expert order, as for the other expert forms. The K2/K3/K4 release is refused by name (its index files carry no `__metadata__`). Other checkpoints load and run as before. No GPU has run it yet (#6599).
 
 - CUDA Flash Next: contiguous KV caches can use the display carveout behind `TF_CUDA_CARVEOUT=1`, including the existing lending-daemon source (#2763). Thanks to @bertholomus and @BadAd84.
 
