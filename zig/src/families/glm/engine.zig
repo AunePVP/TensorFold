@@ -348,28 +348,9 @@ pub const Engine = struct {
         return e.finishBoundary(cb, enc, spin, null);
     }
 
+    /// finishBy, labelled as a request boundary for GLM_BOUNDARY_TRACE when `kind` is set (finish_boundary.zig).
     pub fn finishBoundary(e: *Engine, cb: mtl.CommandBuffer, enc: mtl.ComputeEncoder, spin: bool, kind: ?mtl.resident.trace.Kind) !void {
-        const boundary = if (kind != null) e.boundary_trace else null;
-        enc.end();
-        e.ev += 1;
-        cb.signal(e.event, e.ev);
-        const committed = if (boundary) |t| t.now() else 0;
-        cb.commit();
-        e.committed = platform.c.mach_absolute_time();
-        const waiting = if (boundary) |t| t.now() else 0;
-        if (spin) {
-            while (@backingInt(cb.status()) < @backingInt(mtl.types.CommandBufferStatus.completed)) std.atomic.spinLoopHint();
-        } else cb.wait();
-        const returned = if (boundary) |t| t.now() else 0;
-        e.gpu = .{ cb.gpuStart(), cb.gpuEnd() };
-        if (boundary) |t| t.emit(kind.?, committed, e.gpu, returned - waiting);
-        if (cb.failure()) |msg| {
-            e.event.set(e.ev); // a failed buffer may never signal: the next one must not wait on it
-            std.log.err("glm: command buffer failed: {s}", .{msg});
-            if (e.ep) |ep| ep.failed.store(true, .release); // its exchanges are out of step with the peer's
-            return error.GpuFailed;
-        }
-        if (e.ep) |ep| if (ep.failed.load(.acquire) or ep.gaveUp() > 0) return error.EpLinkFailed;
+        return @import("finish_boundary.zig").finish(e, cb, enc, spin, kind);
     }
 
     /// Every committed command buffer completed before the host touches shared state; after 120 s it fails by name.
