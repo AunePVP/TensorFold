@@ -4,6 +4,8 @@ Each release's page on GitHub has its notes and measurements. See [the 1.0.0 rel
 
 ## Unreleased
 
+- Flash Next on CUDA: `TF_FLASHNEXT_FACT_ROWS=128` selects 128-pair NVFP4 FACT prompt items for passes of 64 rows or more; the setting now takes exactly `0`, `64` or `128` and refuses anything else at startup. Default 64 keeps the 64-pair prompt path and its compiled symbols. Device byte equality and timing are not yet run (#4500).
+
 - Qwen3.5 CUDA: opt-in wide decode attention merge with one thread per head value (`TF_QWEN_MERGE_WIDE=1`, off by default) and full 8-32 head / 1-128 row contract coverage (#6185). Thanks @jojomondag.
 
 - GLM on Metal: `TF_GLM_DFLASH_MAX_CTX` sets the DFlash2 length cap (default 32768, as before); drafted replies still equal plain ones. Thanks to @spavlenko.
