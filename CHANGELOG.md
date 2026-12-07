@@ -498,6 +498,7 @@ Each release's page on GitHub has its notes and measurements. See [the 1.0.0 rel
 
 - speculative: add budget-bounded comb speculative tree planner (#6764)
 
+- GLM on CUDA: `TF_GLM_INDEX_NAN=1` (off by default) keeps NaN in the Flash index scores where main turns it into a large finite value, with the two kernels separated into their own launch records under the kernel contract; unset or `0` keeps main's scores bit for bit (#4377).
 - Qwen3.5 CUDA: opt-in wide decode attention merge with one thread per head value (`TF_QWEN_MERGE_WIDE=1`, off by default) and full 8-32 head / 1-128 row contract coverage (#6185). Thanks @jojomondag.
 
 - GLM on Metal: `TF_GLM_DFLASH_MAX_CTX` sets the DFlash2 length cap (default 32768, as before); drafted replies still equal plain ones. Thanks to @spavlenko.
