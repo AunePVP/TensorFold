@@ -9,6 +9,7 @@ Each release's page on GitHub has its notes and measurements. See [the 1.0.0 rel
 - Inkling 2 on Metal: each visit's six input projections run as one launch and the three attention-role gates as one on one-row decode, 288 fewer launches per token with identical output (`TF_INKLING2_FEWER_LAUNCHES=0` restores the separate launches).
 
 - Qwen4 on Metal and CUDA: before a prefill window stages its PLE n-gram rows, the engine advises the OS of every row's mapped pages (`madvise(MADV_WILLNEED)`), so a table larger than the page cache can page in rows together instead of one fault at a time; rows and tokens are unchanged, and `TF_PLE_READAHEAD=0` turns it off for comparison (#6489).
+- Qwen 3.5 on Metal: native TFQ3 (3/4/5-bit 2D-AffineCoset/half4) weights and BF16 residual matrices load and run from a validated TFQ3 sidecar, with zero-copy matrix references, shard and decode hardening, and a contract registering every numeric composition and Metal launch limit against the unchanged kernels; checkpoints without a sidecar keep their existing formats and output bits unchanged (#4974).
 
 - DeepSeek-V4.1: its 118 runtime settings (the `TF_DSV41_*` names and `TF_TP_KERNEL_IMAGE`) are declared in the shared environment validator, so a malformed value is refused by name at startup before any resource opens; valid values and existing modes are unchanged, and a blank value reads as unset like every other validated setting (#3557).
 
